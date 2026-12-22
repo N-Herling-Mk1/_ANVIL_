@@ -1,0 +1,8 @@
+# update packages and installer backups (git history replaces the backups)
+*_full*.zip
+*_backup*.zip
+# Python caches
+__pycache__/
+*.pyc
+# generated voice clips - rebuild with anvil_voice_piper.py; delete this line to version them
+audio/

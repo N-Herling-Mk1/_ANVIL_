@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ANVIL</title>
+  <link rel="icon" href="icons/anvil32.png">
+  <script src="skin.js"></script>
+  <script src="boot.js"></script>
+  <script src="sfx.js"></script>
+  <link rel="stylesheet" href="anvil.css">
+</head>
+<body>
+  <div class="crt"></div>
+
+  <!-- ================= TOP BAR ================= -->
+  <header id="top">
+    <div class="brand">
+      <img src="img/anvil_logo2_patina.png" alt="" class="logo">
+      <div>
+        <div class="name">ANVIL</div>
+        <div class="back"><b>A</b>NCHORED <b>N</b>AVIGATION · <b>V</b>ITALS · <b>I</b>NSTRUMENTS · <b>L</b>OCUS</div>
+      </div>
+    </div>
+
+    <a id="gLink" class="jump" href="https://www.google.com/" title="Google in a new tab (G)">
+      <img class="ji" src="/_favicon/?pageUrl=https%3A%2F%2Fwww.google.com%2F&amp;size=32" alt=""><span class="jt">GOOGLE</span><span class="jk">JUMP &#9656;</span>
+    </a>
+
+    <div class="vitals">
+      <div class="ro clk">
+        <span class="seg big" data-ghost="88:88:88"><span id="time">!!:!!:!!</span></span>
+        <span id="date" class="k">--- -- ----</span>
+      </div>
+      <div class="ro wx" id="wx" title="Open-Meteo · Tucson, AZ">
+        <div class="wxrow">
+          <span class="seg big" data-ghost="888"><span id="wxTemp">!!!</span></span><span class="deg">°F</span>
+        </div>
+        <span id="wxDesc" class="k">WEATHER</span>
+        <span id="wxHiLo" class="k dim">TUCSON AZ</span>
+      </div>
+    </div>
+
+    <div class="inst">
+      <button id="irisBtn" class="btn inst-btn" title="Open IRIS inside ANVIL (I)">
+        <img src="img/iris48.png" alt=""><span>IRIS</span>
+      </button>
+      <button id="editBtn" class="btn" title="Edit the MAIN deck (E)">EDIT</button>
+      <button id="bootBtn" class="btn" title="Cycle boot sequence 1 / 2 / off and replay (B replays)"><span>BOOT 1</span></button>
+      <button id="voiceBtn" class="btn" title="Boot voice on / off"><span>VOICE</span></button>
+    </div>
+  </header>
+
+  <!-- ================= SEARCH ================= -->
+  <section id="searchWrap">
+    <input id="q" type="text" spellcheck="false" autocomplete="off"
+           placeholder="/  search the web · deck · bookmarks · open tabs   (Enter = Google, ↓ = pick a match)">
+    <div id="hits" hidden></div>
+  </section>
+
+  <!-- ================= DECK ================= -->
+  <nav id="deckTabs"></nav>
+  <section id="stage">
+    <button class="nav prev" id="prevBtn" aria-label="Previous card">◀</button>
+    <div id="ring"></div>
+    <button class="nav next" id="nextBtn" aria-label="Next card">▶</button>
+    <div id="deckEmpty" hidden></div>
+    <div id="hud3d">
+      <div class="hrow"><span>// ZOOM</span><b id="hudZoomVal">65%</b></div>
+      <input type="range" id="hudZoom" min="0" max="100" value="65" aria-label="Deck zoom">
+      <div class="hrow lo"><span>OUT</span><span>IN</span></div>
+      <div class="hrow ori"><span>// DECK ORIENTATION</span></div>
+      <div class="hrow"><span>AZ <b id="hudAz">000°</b></span><span>EL <b id="hudEl">+09°</b></span></div>
+      <div class="hrow lo"><span>DRAG = ROTATE · TILT</span></div>
+    </div>
+  </section>
+  <div id="deckBar">
+    <span class="seg" data-ghost="88"><span id="cardIdx">!!</span></span>
+    <span class="slash">/</span>
+    <span class="seg" data-ghost="88"><span id="cardCnt">!!</span></span>
+    <span id="cardInfo" class="dim"></span>
+    <span id="editTools" hidden>
+      <button class="btn sm" id="mvL" title="Move card left">◀ MOVE</button>
+      <button class="btn sm" id="mvR" title="Move card right">MOVE ▶</button>
+      <button class="btn sm" id="tagBtn" title="Edit title / tag">TITLE · TAG</button>
+      <button class="btn sm warn" id="rmBtn" title="Remove card from MAIN (click twice)">REMOVE</button>
+      <button class="btn sm add" id="addBtn" title="Add cards">+ ADD</button>
+      <button class="btn sm" id="pinBtn" hidden title="Add this bookmark to the MAIN deck">+ TO MAIN</button>
+    </span>
+  </div>
+
+  <!-- ================= EDIT DRAWER ================= -->
+  <section id="drawer" hidden>
+    <div class="dhead">
+      <div class="dtabs">
+        <button class="btn sm on" data-dt="url">URL</button>
+        <button class="btn sm" data-dt="bm">CHROME BOOKMARKS</button>
+        <button class="btn sm" data-dt="tabs">OPEN TABS</button>
+        <button class="btn sm" data-dt="file">JSON FILE</button>
+      </div>
+      <button class="btn sm" id="drawerX">CLOSE</button>
+    </div>
+    <div class="dpane" data-dp="url">
+      <input id="addUrl" type="text" placeholder="https://…" spellcheck="false">
+      <input id="addTitle" type="text" placeholder="title (optional)" spellcheck="false">
+      <input id="addTag" type="text" placeholder="tag (optional, e.g. RESEARCH)" spellcheck="false">
+      <button class="btn" id="addUrlBtn">ADD TO MAIN</button>
+    </div>
+    <div class="dpane" data-dp="bm" hidden>
+      <input id="bmFilter" type="text" placeholder="filter bookmarks…" spellcheck="false">
+      <div class="plist" id="bmList"></div>
+    </div>
+    <div class="dpane" data-dp="tabs" hidden>
+      <div class="plist" id="tabList"></div>
+    </div>
+    <div class="dpane" data-dp="file" hidden>
+      <div class="filerow">
+        <button class="btn" id="linkFileBtn" title="Pick a .json file on disk; every deck edit re-saves to it">LINK FILE (AUTOSAVE)</button>
+        <button class="btn" id="exportBtn">EXPORT .JSON</button>
+        <label class="btn" for="importIn">IMPORT .JSON (MERGE)</label>
+        <input type="file" id="importIn" accept=".json,application/json" hidden>
+      </div>
+      <div id="fileInfo" class="dim"></div>
+    </div>
+  </section>
+
+  <!-- ================= WIDGETS ================= -->
+  <section id="widgets">
+    <div class="wgt" id="wTop">
+      <div class="wh"><span>TOP SITES</span><i class="led" id="ledTop"></i></div>
+      <div class="wb" id="topList"></div>
+    </div>
+    <div class="wgt" id="wScores">
+      <div class="wh"><span>SCORES</span><i class="led" id="ledScores"></i></div>
+      <div class="wb" id="scoresBody"></div>
+    </div>
+    <div class="wgt" id="wWx">
+      <div class="wh"><span>WEATHER · TUCSON</span><i class="led" id="ledWx"></i></div>
+      <div class="wb" id="wxBody"></div>
+    </div>
+  </section>
+
+  <!-- ================= IRIS DOCK (separate IRIS extension, embedded) ================= -->
+  <aside id="irisDock" hidden>
+    <div class="dockhead">
+      <span><i class="led" id="ledIris"></i>IRIS · TAB LOCATOR</span>
+      <button class="btn sm" id="irisClose" title="Close (Esc)">CLOSE</button>
+    </div>
+    <iframe id="irisFrame" title="IRIS"></iframe>
+    <div id="irisMissing" hidden></div>
+  </aside>
+
+  <!-- ================= STATUS ================= -->
+  <footer id="status">
+    <span class="st"><i class="led" id="ledDeck"></i>DECK <b id="stDeck">--</b></span>
+    <span class="st"><i class="led" id="ledBm"></i>BOOKMARKS <b id="stBm">--</b></span>
+    <span class="st"><i class="led" id="ledFile"></i>FILE <b id="stFile">--</b></span>
+    <span class="st"><i class="led" id="ledWx2"></i>WX <b id="stWx">--</b></span>
+    <span class="msg" id="msg"></span>
+    <span class="keys">[/] search · [←→] deck · [Enter] open · [E] edit · [I] IRIS</span>
+  </footer>
+
+  <script src="anvil.js"></script>
+  <script src="decknav.js"></script>
+  <script type="module" src="deck3d.js"></script>
+</body>
+</html>

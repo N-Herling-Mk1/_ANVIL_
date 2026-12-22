@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "ANVIL",
+  "version": "0.10.1",
+  "description": "ANVIL - Anchored Navigation, Vitals & Instruments Locus. New-tab control center; launches IRIS.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/anvil16.png",
+    "32": "icons/anvil32.png",
+    "48": "icons/anvil48.png",
+    "128": "icons/anvil128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "anvil.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "tabs",
+    "favicon",
+    "storage",
+    "bookmarks",
+    "topSites",
+    "offscreen"
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlqUgKFNii+m69SWFrgOingStIHN/ygXoQu2uDtoFsegsd2S6xpgXTF7rT4oHVx/7k8y+9HEpboawnRnO44g3lG17EI/5VIMvlKW9npmatn8o5CBu1Sgy6wJlqKznUHCvI6aD28rnIDCNOonBwnF4QIqj69prBUwOh5I9rwAyUbWDJUIsZQsOp/9FGP84n5CYgrGhjcA6d5JCKbIsZsVHdkhMU23k0mjMe6dlCpxtWrzsFZq6VovjWNoxhZgZ3kICA9C8sMOHkYprn97FjkfKy9uUonBZX6Qs5jHaYNCUAu8WXO7DH2CJ7t4wAeo8vrX23WJ+OSpDg7q+Vq3OgWCGYQIDAQAB"
+}

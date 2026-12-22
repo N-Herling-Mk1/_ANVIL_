@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ANVIL</title>
+  <script src="skin.js"></script>
+  <script src="boot.js"></script>
+  <script src="sfx.js"></script>
+  <link rel="icon" href="icons/anvil32.png">
+  <link rel="stylesheet" href="anvil_alt.css">
+</head>
+<body class="alt">
+  <div class="crt"></div>
+
+  <!-- ===================== HEADER ===================== -->
+  <header id="top" class="frame">
+    <div class="hz hz-tr"></div>
+    <canvas id="logoCrt" class="logo" aria-label="ANVIL"></canvas>
+    <div class="divider"></div>
+    <div class="word">
+      <div class="name chrome">ANVIL</div>
+      <div class="back"><b>A</b>NCHORED <b>N</b>AVIGATION, <b>V</b>ITALS &amp; <b>I</b>NSTRUMENTS <b>L</b>OCUS</div>
+    </div>
+    <a id="gLink" class="jump" href="https://www.google.com/" title="Google in a new tab (G)">
+      <img class="ji" src="/_favicon/?pageUrl=https%3A%2F%2Fwww.google.com%2F&amp;size=32" alt=""><span class="jt">GOOGLE</span><span class="jk">JUMP &#9656;</span>
+    </a>
+    <div class="vitals cut">
+      <div class="clk">
+        <span class="seg big" data-ghost="88:88:88"><span id="time">!!:!!:!!</span></span>
+        <span id="date" class="k">--- -- ----</span>
+      </div>
+      <div class="vsep"></div>
+      <div class="wx" id="wx" title="Open-Meteo · Tucson, AZ · click to refresh">
+        <div class="wxrow"><span class="seg big" data-ghost="888"><span id="wxTemp">!!!</span></span><span class="deg">°F</span></div>
+        <span id="wxDesc" class="k">TUCSON, AZ</span>
+        <span id="wxHiLo" class="k dim"></span>
+      </div>
+      <svg class="ekg" viewBox="0 0 120 40" aria-hidden="true"><polyline points="0,22 30,22 38,22 44,8 50,34 56,14 62,22 120,22"/></svg>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN GRID ===================== -->
+  <main id="grid">
+    <!-- ---------- LEFT RAIL ---------- -->
+    <aside id="left">
+      <section class="panel cut">
+        <div class="ph"><i class="slash"></i>DECKS</div>
+        <nav id="deckTabs" class="rail"></nav>
+      </section>
+      <section class="panel cut">
+        <div class="ph"><i class="slash"></i>INSTRUMENTS</div>
+        <div class="rail">
+          <button class="rb" id="irisBtn" title="Open IRIS (I)"><img src="img/iris48.png" alt=""><span>IRIS</span></button>
+          <button class="rb" id="railSearch" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><span>SEARCH</span></button>
+          <button class="rb" id="bootBtn" title="Cycle boot sequence 1 / 2 / off and replay (B replays)"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>BOOT 1</span></button>
+          <button class="rb" id="voiceBtn" title="Boot voice on / off (files in audio\, made by anvil_voice_piper.py)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="vw" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>VOICE</span></button>
+        </div>
+      </section>
+      <section class="panel cut grow">
+        <div class="ph"><i class="slash"></i>TOP SITES<i class="led" id="ledTop"></i></div>
+        <div id="topList"></div>
+      </section>
+    </aside>
+
+    <!-- ---------- CENTRE ---------- -->
+    <section id="centre">
+      <div id="searchWrap" class="cut">
+        <svg viewBox="0 0 24 24" class="sicon"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>
+        <input id="q" type="text" spellcheck="false" autocomplete="off"
+               placeholder="search the web · deck · bookmarks · open tabs     (Enter = Google, ↓ = pick)">
+        <div id="hits" hidden></div>
+      </div>
+
+      <div id="deckPanel" class="panel cut">
+        <div class="ph deckhead">
+          <span><i class="slash"></i>PRESENTATION DECK <b id="deckName">MAIN</b></span>
+          <span class="slide">
+            CARD <span class="seg" data-ghost="88"><span id="cardIdx">!!</span></span>
+            / <span class="seg" data-ghost="88"><span id="cardCnt">!!</span></span>
+            <button class="nb" id="prevBtn" aria-label="Previous card">◀</button>
+            <button class="nb" id="nextBtn" aria-label="Next card">▶</button>
+          </span>
+        </div>
+        <div id="stage">
+          <div id="ring"></div>
+          <div id="altView" hidden></div>
+          <div id="deckEmpty" hidden></div>
+          <div id="hud3d">
+            <div class="hrow"><span>// ZOOM</span><b id="hudZoomVal">65%</b></div>
+            <input type="range" id="hudZoom" min="0" max="100" value="65" aria-label="Deck zoom">
+            <div class="hrow ori"><span>// DECK ORIENTATION</span></div>
+            <canvas id="hudMap" width="170" height="90"></canvas>
+            <div class="hrow"><span>AZ <b id="hudAz">000°</b></span><span>EL <b id="hudEl">+17°</b></span></div>
+          </div>
+          <!-- drawer opens over the stage -->
+          <section id="drawer" hidden>
+            <div class="dhead">
+              <div class="dtabs">
+                <button class="tb on" data-dt="url">URL</button>
+                <button class="tb" data-dt="bm">BOOKMARKS</button>
+                <button class="tb" data-dt="tabs">OPEN TABS</button>
+                <button class="tb" data-dt="file">JSON FILE</button>
+              </div>
+              <button class="tb" id="drawerX">CLOSE</button>
+            </div>
+            <div class="dpane" data-dp="url">
+              <input id="addUrl" type="text" placeholder="https://…" spellcheck="false">
+              <input id="addTitle" type="text" placeholder="title (optional)" spellcheck="false">
+              <input id="addTag" type="text" placeholder="tag (optional)" spellcheck="false">
+              <button class="tb hot" id="addUrlBtn">ADD TO MAIN</button>
+            </div>
+            <div class="dpane" data-dp="bm" hidden>
+              <input id="bmFilter" type="text" placeholder="filter bookmarks…" spellcheck="false">
+              <div class="plist" id="bmList"></div>
+            </div>
+            <div class="dpane" data-dp="tabs" hidden><div class="plist" id="tabList"></div></div>
+            <div class="dpane" data-dp="file" hidden>
+              <div class="filerow">
+                <button class="tb" id="linkFileBtn">LINK FILE (AUTOSAVE)</button>
+                <button class="tb" id="exportBtn">EXPORT .JSON</button>
+                <label class="tb" for="importIn">IMPORT .JSON (MERGE)</label>
+                <input type="file" id="importIn" accept=".json,application/json" hidden>
+              </div>
+              <div id="fileInfo" class="dim"></div>
+            </div>
+          </section>
+        </div>
+        <div id="deckBar">
+          <span id="cardInfo"></span>
+          <span id="editTools" hidden>
+            <button class="tb" id="mvL">◀ MOVE</button>
+            <button class="tb" id="mvR">MOVE ▶</button>
+            <button class="tb" id="tagBtn">TITLE · TAG</button>
+            <button class="tb warn" id="rmBtn">REMOVE</button>
+            <button class="tb hot" id="addBtn">+ ADD</button>
+            <button class="tb" id="pinBtn" hidden>+ TO MAIN</button>
+          </span>
+        </div>
+      </div>
+      <div id="pager"><span class="pn" id="pgFirst">01</span><div id="dots"></div><span class="pn" id="pgLast">--</span></div>
+    </section>
+
+    <!-- ---------- RIGHT ---------- -->
+    <aside id="right">
+      <section class="panel cut">
+        <div class="ph"><i class="slash"></i>ACTIONS</div>
+        <div class="acts">
+          <button class="ab" id="actOpen"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><span>OPEN</span></button>
+          <button class="ab" id="editBtn"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg><span>EDIT</span></button>
+          <button class="ab" id="actAdd"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>ADD CARD</span></button>
+          <button class="ab" id="actFile"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg><span>JSON FILE</span></button>
+          <button class="ab" id="actExport"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg><span>EXPORT</span></button>
+        </div>
+      </section>
+      <section class="panel cut">
+        <div class="ph"><i class="slash"></i>VIEWS</div>
+        <div class="views">
+          <button class="vb on" data-view="3d" title="3D turret"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12"/></svg></button>
+          <button class="vb" data-view="grid" title="Grid"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button>
+          <button class="vb" data-view="list" title="List"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>
+        </div>
+      </section>
+      <section class="panel cut">
+        <div class="ph"><i class="slash"></i>WEATHER<i class="led" id="ledWx"></i></div>
+        <div id="wxBody"></div>
+      </section>
+      <section class="panel cut grow">
+        <div class="ph"><i class="slash"></i>SCORES<i class="led" id="ledScores"></i></div>
+        <div id="scoresBody"></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ===================== STATUS ===================== -->
+  <footer id="status">
+    <div class="hz hz-bl"></div>
+    <span class="st"><i class="led" id="ledDeck"></i>DECK <b id="stDeck">--</b></span>
+    <span class="st"><i class="led" id="ledBm"></i>BOOKMARKS <b id="stBm">--</b></span>
+    <span class="st"><i class="led" id="ledFile"></i>FILE <b id="stFile">--</b></span>
+    <span class="st"><i class="led" id="ledWx2"></i>WX <b id="stWx">--</b></span>
+    <span class="msg" id="msg"></span>
+    <span class="keys">[/] search · [←→] deck · [Enter] open · [E] edit · [I] IRIS · [V] view</span>
+    <div class="hz hz-br"></div>
+  </footer>
+
+  <!-- IRIS dock (separate IRIS extension) -->
+  <aside id="irisDock" hidden>
+    <div class="dockhead"><span><i class="led" id="ledIris"></i>IRIS · TAB LOCATOR</span><button class="tb" id="irisClose">CLOSE</button></div>
+    <iframe id="irisFrame" title="IRIS"></iframe>
+    <div id="irisMissing" hidden></div>
+  </aside>
+
+  <script src="anvil.js"></script>
+  <script src="decknav.js"></script>
+  <script src="anvil_alt.js"></script>
+  <script src="crtlogo.js"></script>
+  <script type="module" src="deck3d.js"></script>
+</body>
+</html>
